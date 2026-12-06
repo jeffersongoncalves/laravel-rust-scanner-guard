@@ -150,6 +150,8 @@ impl DenylistSink for MySink {
 
 Syncs share a cache lock, so they never overlap; a failing sink is logged and the command exits with an error, the other sinks still run.
 
+A sink that writes a config file can use `sync_file(path, contents, reload_command)`: it writes only when the content changed (temp file + rename), runs the reload command, and retries a failed reload on the next sync. `comment(entry)` gives the `# reason, expires ...` line.
+
 ### IP reputation
 
 Register `laravel_rust_ip_reputation::IpReputationServiceProvider` (and its API keys), then turn on `SCANNER_GUARD_REPUTATION_CHECK` and/or `SCANNER_GUARD_REPUTATION_REPORT`. After each new ban, in a background task, the verdict lands in the ban's `reputation` (`malicious`, `suspicious`, `clean`) and `reputation_details` columns, and the ban is reported to AbuseIPDB with the categories of its reason (`ReputationConfig::categories`). The comment, public, is the reason and the path or the match: never personal data. A full quota skips the check (the PHP package retries it later).

@@ -1203,6 +1203,92 @@ async fn guard() -> laravel::Result<ScannerGuard> {
     Ok((*laravel::container::resolve::<ScannerGuard>().await?).clone())
 }
 
+/// `# reason` or `# reason, expires <time>`, for config-file sinks.
+#[must_use]
+pub fn comment(entry: &DenylistEntry) -> String {
+    match entry.expires_at {
+        Some(at) => format!("# {}, expires {at}", entry.reason),
+        None => format!("# {}", entry.reason),
+    }
+}
+
+/// Write `contents` to `path` when it changed (temp file + rename, so a reload never reads half
+/// a file), then run `reload` (a shell command, e.g. `sudo nginx -s reload`). A `<path>.reload`
+/// marker stays while the reload hasn't succeeded, so the next sync runs it again even if the
+/// file is already current. A failing reload is logged, not returned: the file is written.
+///
+/// # Errors
+///
+/// When the file can't be written.
+pub fn sync_file(
+    path: &std::path::Path,
+    contents: &str,
+    reload: Option<&str>,
+) -> laravel::Result<()> {
+    use std::fs;
+    let reload = reload.map(str::trim).filter(|c| !c.is_empty());
+    let mut pending = path.as_os_str().to_owned();
+    pending.push(".reload");
+    let pending = std::path::PathBuf::from(pending);
+
+    if fs::read_to_string(path).ok().as_deref() != Some(contents) {
+        if let Some(dir) = path.parent().filter(|d| !d.as_os_str().is_empty()) {
+            fs::create_dir_all(dir)?;
+        }
+        if reload.is_some() && !pending.exists() {
+            fs::write(&pending, "")?;
+        }
+        let mut temp = path.as_os_str().to_owned();
+        temp.push(format!(".{}.tmp", std::process::id()));
+        fs::write(&temp, contents)?;
+        if let Err(error) = fs::rename(&temp, path) {
+            let _ = fs::remove_file(&temp);
+            return Err(error.into());
+        }
+    } else if !pending.exists() {
+        return Ok(());
+    }
+
+    let Some(command) = reload else {
+        return Ok(());
+    };
+    // ponytail: blocking spawn; reloads take milliseconds and run in sync tasks, not requests.
+    let output = if cfg!(windows) {
+        std::process::Command::new("cmd")
+            .args(["/C", command])
+            .output()
+    } else {
+        std::process::Command::new("sh")
+            .args(["-c", command])
+            .output()
+    };
+    let error = match output {
+        Ok(out) if out.status.success() => None,
+        Ok(out) => {
+            let text = if out.stderr.is_empty() {
+                out.stdout
+            } else {
+                out.stderr
+            };
+            Some(format!(
+                "{}: {}",
+                out.status,
+                String::from_utf8_lossy(&text).trim()
+            ))
+        }
+        Err(error) => Some(error.to_string()),
+    };
+    match error {
+        None => {
+            let _ = fs::remove_file(&pending);
+        }
+        Some(error) => {
+            tracing::error!(command, %error, "scanner-guard: reload command failed");
+        }
+    }
+    Ok(())
+}
+
 /// `scanner-guard:aggregate-and-prune [--rebuild]`.
 #[derive(clap::Parser)]
 #[command(
@@ -1415,6 +1501,26 @@ mod tests {
             narrow(&strings(&["0.0.0.0/0", "10.0.0.0/7", "10.0.0.0/8"]))
                 == strings(&["10.0.0.0/8"])
         );
+    }
+
+    #[test]
+    fn sync_file_writes_on_change_and_retries_failed_reloads() {
+        let dir = std::env::temp_dir().join(format!("sg-sync-file-{}", std::process::id()));
+        let path = dir.join("deny.conf");
+        let pending = dir.join("deny.conf.reload");
+        let _ = std::fs::remove_dir_all(&dir);
+
+        sync_file(&path, "a\n", Some("exit 3")).unwrap();
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), "a\n");
+        assert!(pending.exists(), "failed reload stays pending");
+
+        sync_file(&path, "a\n", Some("exit 0")).unwrap();
+        assert!(!pending.exists(), "unchanged file still retries the reload");
+
+        sync_file(&path, "b\n", None).unwrap();
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), "b\n");
+        assert!(!pending.exists());
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
