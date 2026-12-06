@@ -1449,8 +1449,7 @@ impl ServiceProvider for ScannerGuardServiceProvider {
         let config = app.config().section::<ScannerGuardConfig>().clone();
         let guard = ScannerGuard::new(config.clone());
         app.instance(guard.clone());
-        app.migrations()
-            .add(laravel::db::migrations!("database/migrations"));
+        app.migrations().add(migrations());
         app.commands().add::<AggregateAndPruneCommand>();
         app.commands().add::<SyncDenylistCommand>();
         app.commands().add::<BanCommand>();
@@ -1541,3 +1540,5 @@ mod tests {
         assert_eq!(clean_path("wp-login.php?x=1\0"), "wp-login.php");
     }
 }
+
+laravel::db::migrations!(fn migrations = "database/migrations");
