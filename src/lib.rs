@@ -465,6 +465,15 @@ impl ScannerGuard {
     }
 
     fn repository(&self) -> laravel::Result<Repository> {
+        self.cache()
+    }
+
+    /// The cache store scanner-guard uses (`SCANNER_GUARD_STORE`), for sinks that remember state.
+    ///
+    /// # Errors
+    ///
+    /// When the store isn't configured.
+    pub fn cache(&self) -> laravel::Result<Repository> {
         match &self.config.store {
             Some(name) => cache::store(name),
             None => cache::manager().default_store(),
