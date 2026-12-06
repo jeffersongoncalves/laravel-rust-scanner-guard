@@ -2,6 +2,10 @@
 
 # Laravel Rust Scanner Guard
 
+[![Release](https://img.shields.io/github/v/release/jeffersongoncalves/laravel-rust-scanner-guard?style=flat-square)](https://github.com/jeffersongoncalves/laravel-rust-scanner-guard/releases)
+[![Tests](https://img.shields.io/github/actions/workflow/status/jeffersongoncalves/laravel-rust-scanner-guard/tests.yml?branch=main&label=tests&style=flat-square)](https://github.com/jeffersongoncalves/laravel-rust-scanner-guard/actions/workflows/tests.yml)
+[![License](https://img.shields.io/github/license/jeffersongoncalves/laravel-rust-scanner-guard?style=flat-square)](LICENSE.md)
+
 Scanner and bot protection for [Laravel for Rust](https://laravel.com/rust). A global middleware that:
 
 - rejects IPs and CIDR ranges on a blocklist (IPv4 and IPv6), and lets an ignore list through untouched;
