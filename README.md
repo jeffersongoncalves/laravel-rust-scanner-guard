@@ -34,8 +34,8 @@ Rust port of [jeffersongoncalves/laravel-scanner-guard](https://github.com/jeffe
 
 ```toml
 [dependencies]
-laravel-rust-scanner-guard = "0.2"
-laravel-rust-visitor-fingerprint = "0.2"
+jeffersongoncalves-laravel-rust-scanner-guard = "0.2"
+jeffersongoncalves-laravel-rust-visitor-fingerprint = "0.2"
 ```
 
 ```rust
