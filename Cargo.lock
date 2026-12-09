@@ -1434,6 +1434,40 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4"
 
 [[package]]
+name = "jeffersongoncalves-laravel-rust-ip-reputation"
+version = "0.2.0"
+source = "git+https://github.com/jeffersongoncalves/laravel-rust-ip-reputation#752ffb9fa6d9218850475e56c240596075ccd914"
+dependencies = [
+ "laravel-rust",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "jeffersongoncalves-laravel-rust-scanner-guard"
+version = "0.2.0"
+dependencies = [
+ "jeffersongoncalves-laravel-rust-ip-reputation",
+ "jeffersongoncalves-laravel-rust-visitor-fingerprint",
+ "laravel-rust",
+ "serde_json",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
+name = "jeffersongoncalves-laravel-rust-visitor-fingerprint"
+version = "0.2.0"
+source = "git+https://github.com/jeffersongoncalves/laravel-rust-visitor-fingerprint#d1206de6e788d1e82a385a67a965a39b5831c1d1"
+dependencies = [
+ "hex",
+ "laravel-rust",
+ "regex",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
 name = "jiff"
 version = "0.2.46"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1952,16 +1986,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "laravel-rust-ip-reputation"
-version = "0.2.0"
-source = "git+https://github.com/jeffersongoncalves/laravel-rust-ip-reputation#0b4605580a818c9f46655ebd338363ea13e0bb02"
-dependencies = [
- "laravel-rust",
- "serde",
- "serde_json",
-]
-
-[[package]]
 name = "laravel-rust-macro-support"
 version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2081,18 +2105,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "laravel-rust-scanner-guard"
-version = "0.2.0"
-dependencies = [
- "laravel-rust",
- "laravel-rust-ip-reputation",
- "laravel-rust-visitor-fingerprint",
- "serde_json",
- "tokio",
- "tracing",
-]
-
-[[package]]
 name = "laravel-rust-schedule"
 version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2158,18 +2170,6 @@ dependencies = [
  "quote",
  "regex",
  "syn 2.0.119",
-]
-
-[[package]]
-name = "laravel-rust-visitor-fingerprint"
-version = "0.2.0"
-source = "git+https://github.com/jeffersongoncalves/laravel-rust-visitor-fingerprint#4cc36841cc47b16075b0ca50e2f2563910f66749"
-dependencies = [
- "hex",
- "laravel-rust",
- "regex",
- "serde_json",
- "sha2",
 ]
 
 [[package]]
