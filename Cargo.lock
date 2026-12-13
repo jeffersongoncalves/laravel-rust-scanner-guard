@@ -1436,7 +1436,7 @@ checksum = "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4"
 [[package]]
 name = "jeffersongoncalves-laravel-rust-ip-reputation"
 version = "0.2.0"
-source = "git+https://github.com/jeffersongoncalves/laravel-rust-ip-reputation#752ffb9fa6d9218850475e56c240596075ccd914"
+source = "git+https://github.com/jeffersongoncalves/laravel-rust-ip-reputation#4f20db1ea7cf49582fc266a35c5efe589bf72992"
 dependencies = [
  "laravel-rust",
  "serde",
@@ -1458,7 +1458,7 @@ dependencies = [
 [[package]]
 name = "jeffersongoncalves-laravel-rust-visitor-fingerprint"
 version = "0.2.0"
-source = "git+https://github.com/jeffersongoncalves/laravel-rust-visitor-fingerprint#d1206de6e788d1e82a385a67a965a39b5831c1d1"
+source = "git+https://github.com/jeffersongoncalves/laravel-rust-visitor-fingerprint#39ea531de447d2aadb9503eb77f986cb6346e7e5"
 dependencies = [
  "hex",
  "laravel-rust",
